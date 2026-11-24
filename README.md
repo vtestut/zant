@@ -23,7 +23,13 @@ dans dix fenêtres d'options.
 
 zant ne change jamais un réglage sans un clic, garde la valeur d'avant, et sait tout annuler.
 
-<!-- CAPTURES : les images viendront ici (voir docs/captures) -->
+<div align="center">
+
+![La page Accueil de zant](docs/captures/accueil.jpg)
+
+*L'accueil : ce qu'il y a à faire, ton personnage, tes métiers, tes donjons.*
+
+</div>
 
 ## Ce qu'il y a sur les étagères
 
@@ -47,6 +53,28 @@ zant ne change jamais un réglage sans un clic, garde la valeur d'avant, et sait
 | **Vente et réparation** | Chez le marchand : répare, puis vend les objets gris et ceux de ta liste. |
 | **Infobulles et sacs** | Choisis, ligne par ligne, ce que les addons ajoutent aux infobulles. Deux addons qui disent la même chose se voient tout de suite. |
 | **Carte et minimap** | Une grille : une ligne par chose affichée (quêtes, marchands par sorte, récolte…), une case par addon. |
+
+### En images
+
+**Le mode cinéma** — une touche, et il ne reste que le paysage.
+
+![Le mode cinéma : l'interface effacée, deux bandes noires](docs/captures/cinema.jpg)
+
+**Carte et minimap** — une ligne par chose affichée, une case par addon.
+
+![La page Carte et minimap](docs/captures/carte.jpg)
+
+**Infobulles et sacs** — tu choisis chaque ligne, et l'aperçu te montre le résultat tout de suite.
+
+![La page Infobulles et sacs avec son aperçu](docs/captures/infobulles.jpg)
+
+**Chronique** — ton journal d'aventure.
+
+![La page Chronique](docs/captures/chronique.jpg)
+
+**Le catalogue d'émotes** — une touche, une recherche, un clic.
+
+<img src="docs/captures/emotes.jpg" alt="Le catalogue d'émotes" width="380">
 
 ### Grimoires
 
