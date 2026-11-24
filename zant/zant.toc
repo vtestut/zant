@@ -1,0 +1,56 @@
+## Interface: 16001
+## Title: zant
+## Notes: Une seule fenêtre pour piloter le jeu et les autres addons. Commande : /zant
+## Version: 0.6.7
+## SavedVariables: ZantDB
+## SavedVariablesPerCharacter: ZantCharDB
+
+noyau\Noyau.lua
+noyau\CVars.lua
+noyau\Dependances.lua
+fenetre\Fenetre.lua
+fenetre\PageReglages.lua
+modules\Camera.lua
+modules\Etincelles.lua
+modules\VenteRegles.lua
+modules\Vente.lua
+modules\ChroniqueJournal.lua
+modules\EconomieCalculs.lua
+modules\Chronique.lua
+modules\Accueil.lua
+fenetre\PageAccueil.lua
+fenetre\PageChronique.lua
+fenetre\PageEconomie.lua
+modules\PersonnagesRegles.lua
+modules\Personnages.lua
+fenetre\PagePersonnages.lua
+modules\EmotesRegles.lua
+modules\Emotes.lua
+fenetre\PageEmotes.lua
+modules\SituationsRegles.lua
+modules\Voile.lua
+modules\Situations.lua
+fenetre\PageSituations.lua
+modules\PecheRegles.lua
+modules\Peche.lua
+fenetre\PagePeche.lua
+modules\Sources.lua
+modules\SourcesActions.lua
+fenetre\PageSources.lua
+modules\Carte.lua
+modules\CarteActions.lua
+fenetre\PageCarte.lua
+modules\MinimapRegles.lua
+modules\Minimap.lua
+fenetre\PageMinimap.lua
+modules\BranchementsFiches.lua
+modules\Branchements.lua
+fenetre\PagesBranchements.lua
+modules\OptionsAddonsRegles.lua
+modules\OptionsAddons.lua
+fenetre\PageOptionsAddons.lua
+fenetre\PageRaccourcis.lua
+modules\ProfilsRegles.lua
+modules\Profils.lua
+fenetre\PageProfils.lua
+modules\EmotesFenetre.lua

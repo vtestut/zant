@@ -1,0 +1,17 @@
+<Bindings>
+	<Binding name="ZANT_BASCULER" category="zant">
+		SlashCmdList.ZANT("")
+	</Binding>
+	<Binding name="ZANT_CINEMA" category="zant">
+		SlashCmdList.ZANT("cinema")
+	</Binding>
+	<Binding name="ZANT_CINEMA_MINIMAP" category="zant">
+		SlashCmdList.ZANT("cinema carte")
+	</Binding>
+	<Binding name="ZANT_EMOTES" category="zant">
+		SlashCmdList.ZANT("emotes")
+	</Binding>
+	<!-- Pêche : la touche clique le bouton sécurisé ZantBoutonPeche (voir modules/Peche.lua). -->
+	<Binding name="CLICK ZantBoutonPeche:LeftButton" category="zant"/>
+	<Binding name="CLICK ZantBoutonPeche:RightButton" category="zant"/>
+</Bindings>
