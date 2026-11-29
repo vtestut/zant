@@ -1322,7 +1322,7 @@ local function creer(cadre)
 	creerModele(droite, blocRecent)
 
 	-- GearQuest redessine son suivi à chaque changement de traque (GearQuest.Tracker:Refresh,
-	-- GearQuestForever/Tracker.lua:1163) : on en profite pour relire, sans rien remplacer.
+	-- GearQuestForever/Tracker.lua:1164) : on en profite pour relire, sans rien remplacer.
 	local suivi = ns.Resoudre("GearQuest.Tracker")
 	if type(hooksecurefunc) == "function" and type(suivi) == "table" and type(suivi.Refresh) == "function" then
 		hooksecurefunc(suivi, "Refresh", prevoirDonnees)

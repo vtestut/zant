@@ -295,7 +295,7 @@ end)
 ---------------------------------------------------------------------------
 -- Lieux découverts : le jeu l'annonce par une phrase (« Découverte de %s : %d points
 -- d'expérience »). Les formats ERR_ZONE_EXPLORED_XP et ERR_ZONE_EXPLORED sont lus dans le client
--- (Spoken_Places/Autoplay.lua:84 ; QuestieTrace/Modules/Privacy.lua:286). On ne sait pas par
+-- (Spoken_Places/Autoplay.lua:84 ; QuestieTrace/Modules/Privacy.lua:339). On ne sait pas par
 -- lequel de ces trois événements la phrase arrive sur ce client : on écoute les trois, et le même
 -- lieu annoncé deux fois de suite ne compte qu'une fois.
 ---------------------------------------------------------------------------

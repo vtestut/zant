@@ -28,20 +28,20 @@ F.HAUTEUR_RENVOI = 26
 -- sert seulement de secours quand la zone ne sait pas encore donner sa taille.
 F.MARGES = { gauche = 16, haut = 34, droite = 14, bas = 14 }
 -- Une fiche par fenêtre. Preuves (code installé le 22/11/2026, lecture seule) :
---   dj        : ForeverDungeonJournal/Core/Journal.lua:14381 (cadre), :16119 (bascule), Systems/Resize.lua:371 (échelle),
+--   dj        : ForeverDungeonJournal/Core/Journal.lua:15334 (cadre), :17078 (bascule), Systems/Resize.lua:371 (échelle),
 --               :388 (frame.resizeGrip) et :397-410 (un simple clic sur cette poignée ÉCRIT l'échelle du moment dans
 --               ses réglages, :44-50 : celle que zant impose tant que la fenêtre est logée)
 --   atlasloot : AtlasLootClassic/GUI/GUI.lua:1156 (bascule), :1517 (GUI.frame), :1186 (nom global trompeur), :245 (position notée à OnMouseUp)
 --               AtlasLoot_BiS_GUI.lua:33-36 (bandeau de 24 sous le cadre), :1108-1116 (second bandeau, hauteur selon son texte)
---   attune    : Attune/Attune.lua:5280 (cadre, créé à la première ouverture), :10287 (bascule), :5024 (taille écrite dans ses réglages)
---   gearquest : GearQuestForever/Log.lua:16621 (cadre), :22850 (bascule), :273-279 (strate réimposée), :50 et :8924-8938 (rail d'onglets)
+--   attune    : Attune/Attune.lua:5401 (cadre, créé à la première ouverture), :10442 (bascule), :5145 (taille écrite dans ses réglages)
+--   gearquest : GearQuestForever/Log.lua:16831 (cadre), :23362 (bascule), :277-283 (strate réimposée), :50 et :9053-9067 (rail d'onglets)
 --   objectifs : ForeverGoalTracker/Core.lua:3614 (cadre), :13673 (bascule), :13965 (se replace à chaque OnShow)
 --   companion : ForeverCompanion/Core.lua:5 (objet global), Bislist.lua:4 (570 x 640), :633-640 (cadre, créé à la première
 --               ouverture, centré, strate HIGH, glisser sans rien noter), :923-931 (bascule), :934-962 (cadre détruit et
 --               recréé sous le même nom), :713-714 et Compat.lua:562-584 (onglets de 54 posés à -2 du bord droit : 52 dépassent)
 --   keeportoss : KeepOrToss/Window.lua:12 et :109-122 (cadre créé au chargement, 1000 x 620 plus 2 x 22 de bord, centré,
---               strate MEDIUM, glisser sans rien noter), Theme.lua:310 (bord de 22), Window.lua:2058 (bascule),
---               :1914-1922 (après une mise à jour, se referme à l'ouverture pour montrer ses nouveautés)
+--               strate MEDIUM, glisser sans rien noter), Theme.lua:310 (bord de 22), Window.lua:2132 (bascule),
+--               :1937-1945 (après une mise à jour, se referme à l'ouverture pour montrer ses nouveautés)
 -- `largeur`, `hauteur` : mesures de la sonde ou du code, secours si le cadre ne donne pas sa taille.
 -- `reconstruit` : méthodes de `objet` après lesquelles le cadre peut être un AUTRE objet sous le même nom
 -- (l'ancien est abandonné par son addon) : le moteur les suit et reloge le nouveau.
@@ -51,15 +51,15 @@ F.MARGES = { gauche = 16, haut = 34, droite = 14, bas = 14 }
 -- du moment dans ses réglages (GUI.lua:245-248, :1198), donc la position collée.
 --
 -- Ajout du 23/11/2026 (testé en jeu, 0.5.2) : LFG Forever.
---   lfg        : LFGForever/core/window.lua:35 (nom du cadre), :55 (1165 x 620 au minimum, agrandissable), :62-79 (cadre
---                ordinaire, PAS un panneau du jeu : s'ouvre et se ferme en combat), :269-286 (onglets posés hors du bord
---                droit), :687 (leur largeur se lit sur frame.BetterTab), :561-564 et :895-896 (se remet à son échelle et à
---                sa place à chaque OnShow), :496-507 et :585-587 (un glisser par la barre de titre ÉCRIT la position dans
---                ses réglages), :543-550 et :669 (la poignée de taille aussi), :588 et :673 (frame.DragBar,
+--   lfg        : LFGForever/core/window.lua:35 (nom du cadre), :55 (1165 x 620 au minimum, agrandissable), :65-82 (cadre
+--                ordinaire, PAS un panneau du jeu : s'ouvre et se ferme en combat), :272-289 (onglets posés hors du bord
+--                droit), :691 (leur largeur se lit sur frame.BetterTab), :565-568 et :899-900 (se remet à son échelle et à
+--                sa place à chaque OnShow), :500-511 et :589-591 (un glisser par la barre de titre ÉCRIT la position dans
+--                ses réglages), :547-554 et :673 (la poignée de taille aussi), :592 et :677 (frame.DragBar,
 --                frame.ResizeButton), core/slash.lua:76 (bascule globale LFGForever_ToggleWindow).
 --                L'outil de groupe du jeu (LFGParentFrame) n'a PAS de fiche : son addon est « Secure: 1 »
 --                (Blizzard_GroupFinder_VanillaStyle.toc:5) et l'ouvrir depuis un addon salit LFGParentFrame.selectedTab, après
---                quoi la touche du joueur est refusée en combat (constaté par LFG Forever : core/window.lua:227-242,
+--                quoi la touche du joueur est refusée en combat (constaté par LFG Forever : core/window.lua:230-245,
 --                core/blizzardtab.lua:10-31 et :59-62). Il reste accessible par sa touche et par les onglets de LFG Forever.
 -- Aucune fenêtre DU JEU n'a de fiche (retirées après la 0.5.2) : la fiche de personnage et la carte du monde
 -- sont des panneaux que le jeu place lui-même, et ouvrir la fiche de personnage depuis zant salissait son

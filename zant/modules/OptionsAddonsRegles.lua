@@ -20,13 +20,13 @@ ns.OptionsRegles = R
 --   `bascule` : le nom global de la fenêtre que la commande ouvre ET referme ; si elle est déjà
 --     affichée, on n'appelle rien.
 -- Preuves, lues dans les addons installés le 22/11/2026 :
---   ForeverCompanion/Options.lua:1012-1021 (FC:OpenOptions(pageId) ; sans argument, elle referme
+--   ForeverCompanion/Options.lua:1027-1036 (FC:OpenOptions(pageId) ; sans argument, elle referme
 --     la fenêtre déjà ouverte : ligne 1014 ; FC = ForeverCompanion, Core.lua:5-6). Son panneau du
---     jeu ne contient qu'un bouton (Options.lua:1023-1047), qui appelle
+--     jeu ne contient qu'un bouton (Options.lua:1038-1062), qui appelle
 --     FC:OpenOptions(FC.db.char.options_page or "general") : ligne 1039.
 --   OpenMap/Init.lua:36-41, 44-75 et 106-107 (/openmap sans mot connu ouvre ses réglages, et
---     mod:OpenMenu ouvre toujours : Map/Panel.lua:1727-1736) ; son panneau du jeu ne contient
---     qu'un bouton (Init.lua:91-104).
+--     mod:OpenMenu ouvre toujours : Map/Panel.lua:1758-1767) ; son panneau du jeu ne contient
+--     qu'un bouton (Init.lua:94-107).
 --   Books_on_map_Forever/Core/Commands.lua:42-43 et 83-84 (/bom seul : ns.ToggleOptions, qui
 --     bascule : modules/Options.lua:526-529 ; sa fenêtre s'appelle BooksOnMapForeverOptions : :299).
 --   WhatsTraining/FloatingFrame.lua:110-116 (/wt options : wt.OpenSettings, qui ouvre toujours :

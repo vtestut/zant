@@ -185,12 +185,12 @@ local NOTES = { questie = "QuestieQuest", methode = "ToggleNotes", soi = true, a
 local DISPONIBLES = { questie = "QuestieQuest", methode = "ToggleAvailableQuests", arg = "affiche", requis = true }
 local REMISE = { questie = "QuestieQuest", methode = "SmoothReset", soi = true, requis = true }
 local TRAJETS = { questie = "QuestieWaypoints", methode = "Refresh", requis = true }
--- PNJ de service : la case de Questie appelle une fonction locale (QuestieMenu.lua:147, 237). La
+-- PNJ de service : la case de Questie appelle une fonction locale (QuestieMenu.lua:238, 291). La
 -- seule voie publique est celle que Questie prend lui-même pour tout redessiner : OnLogin(true),
--- qui retire puis repose chaque sorte (QuestieMenu.lua:277-307 ; QuestieQuest.lua:408).
+-- qui retire puis repose chaque sorte (QuestieMenu.lua:346-376 ; QuestieQuest.lua:290).
 local PNJ_QUESTIE = { questie = "QuestieMenu", methode = "OnLogin", soi = true, arg = "vrai", requis = true }
 -- La case « Objectifs » de Questie fait deux appels de plus que ToggleNotes (NativeOptionsIcons.lua:
--- 245-250 ; Network/QuestiePartyObjectives.lua:670 ; NativeOptionsIcons.lua:1122). Sans `requis` :
+-- 245-250 ; Network/QuestiePartyObjectives.lua:670 ; NativeOptionsIcons.lua:1150). Sans `requis` :
 -- s'ils manquent, les icônes sont quand même redessinées.
 local OBJECTIFS_DU_GROUPE = { questie = "QuestiePartyObjectives", methode = "ScheduleUpdate", soi = true }
 local THEME_QUESTIE = { questie = "QuestieOptionsUtils", methode = "DetermineTheme" }
@@ -202,7 +202,7 @@ local MAITRES_QUESTIE = { tous = { "q_tout" }, carte = { "q_carte" }, minimap = 
 local RELU_QUESTIE = " ; relu par Modules/FramePool/QuestieFrame.lua:501-521"
 
 -- OpenMap : l'intérieur de l'addon (son API publique ne règle rien : OpenMap/API.lua:4-5).
--- Son menu fait exactement ceci : db[clé] = valeur puis mod:Refresh() (Map/Panel.lua:206).
+-- Son menu fait exactement ceci : db[clé] = valeur puis mod:Refresh() (Map/Panel.lua:217).
 local MODULE_OPENMAP = { "OpenMap", "modules", "worldmap" } -- Core.lua:11, 129-142
 local OPENMAP = { objet = MODULE_OPENMAP, methode = "Refresh", soi = true, requis = true }
 local PNJ_OPENMAP = { objet = MODULE_OPENMAP, methode = "RefreshTownsfolk", soi = true, requis = true }
@@ -232,7 +232,7 @@ end
 
 -- Une sorte de PNJ de service de Questie : un seul réglage pour la carte et la minimap.
 -- `ligneDeLaCle` (facultatif) : la ligne de QuestieMenu.lua où la clé est écrite, pour une sorte
--- absente des réglages par défaut de Questie (QuestieOptionsDefaults.lua:204-221).
+-- absente des réglages par défaut de Questie (QuestieOptionsDefaults.lua:209-226).
 local function pnjQuestie(id, groupe, cle, clair, exemple, ligneDeLaCle)
 	return { id = id, addon = "Questie", nom = "Questie", lieu = "deux", groupe = groupe, clair = clair, exemple = exemple,
 		niveau = "B", chemin = { "Questie", "db", "profile", "townsfolkConfig", cle }, affiche = true, masque = false,
@@ -244,11 +244,11 @@ end
 
 -- Une sorte de marchands de Questie (lu le 23/11/2026). Même réglage et même redessin que ses
 -- autres PNJ : la case de son sous-menu « Vendeur » inverse townsfolkConfig[sorte] puis appelle la
--- fonction locale toggle (QuestieMenu.lua:231-242, 374-388, 441), et OnLogin(true) refait de même
+-- fonction locale toggle (QuestieMenu.lua:285-296, 446-460, 513), et OnLogin(true) refait de même
 -- pour chaque clé présente (277-296). Le réglage est dans le profil de Questie (« Default »,
 -- commun à tous les personnages : Questie.lua:35) ; la liste des marchands, elle, est refaite à
 -- chaque connexion pour le personnage (Townsfolk.lua:299-330, 353-381 ; QuestieInit.lua:212,333) :
--- sans cette liste, Questie ne propose pas la sorte (QuestieMenu.lua:378) et nous non plus.
+-- sans cette liste, Questie ne propose pas la sorte (QuestieMenu.lua:450) et nous non plus.
 -- Sortes présentes sur Forever, qui a le contenu d'origine (Expansions.lua:12,21) : composants,
 -- poisons, fournitures, sacs, potions, nourriture, boissons, munitions, et nourriture de familier
 -- pour les chasseurs.
@@ -601,7 +601,7 @@ C.crans = {
 
 -- Ce qui n'existe pas : dit en une ligne grisée, pour que le joueur ne cherche pas. Lu le
 -- 22/11/2026 : aucune clé de distance ni de zoom dans les réglages de ces addons pour cet endroit
--- (Questie : QuestieOptionsDefaults.lua:11-38 ; Forever Companion : Config.lua:15-21 ; Books on
+-- (Questie : QuestieOptionsDefaults.lua:13-40 ; Forever Companion : Config.lua:15-21 ; Books on
 -- Map : modules/Options.lua:429-449).
 C.SANS_DISTANCE = {
 	carte = { addons = { { "Questie", "Questie" }, { "ForeverCompanion", "Forever Companion" }, { "Books_on_map_Forever", "Books on Map" } },

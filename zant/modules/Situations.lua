@@ -135,7 +135,7 @@ for _, nom in ipairs({
 	-- Ajouts de la 0.5.1 : les autres cadres d'auras (Blizzard_BuffFrame/BuffFrame.xml:139,
 	-- ExternalDefensivesFrame.xml:3) et le suivi des quêtes de Questie, que Questie montre et
 	-- cache lui-même selon les quêtes suivies (Questie/Modules/Tracker/TrackerBaseFrame.lua:33,
-	-- QuestieTracker.lua:654, 1021-1026).
+	-- QuestieTracker.lua:656, 1021-1026).
 	"DeadlyDebuffFrame", "ExternalDefensivesFrame", "Questie_BaseFrame",
 }) do RESERVES[nom] = true end
 -- Les fenêtres de chat, leurs onglets et leur ligne de saisie (« ChatFrame1EditBox ») suivent
@@ -401,7 +401,7 @@ end
 
 -- Les flèches de guidage vers l'objectif : des cadres d'autres addons, posés sur UIParent, que
 -- le voile efface avec le reste. « GearQuestGuide » : la flèche dorée avec la distance et un X
--- (GearQuestForever/Guide.lua:818, 873-899 ; « %d mètres » : GearQuestForever_Languages/frFR.lua:156).
+-- (GearQuestForever/Guide.lua:818, 873-899 ; « %d mètres » : GearQuestForever_Languages/frFR.lua:168).
 -- On ne touche qu'à « ignorer l'alpha du parent » de ces cadres, rendu par le voile.
 local CADRES_OBJECTIF = { "GearQuestGuide" }
 

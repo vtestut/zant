@@ -84,7 +84,7 @@ ns.dependances = {
 		{ "IsInRaid", "emotes", "Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua:597" },
 		{ "UnitIsGroupLeader", "emotes", "UnitDocumentation.lua:2039" },
 		{ "UnitOnTaxi", "situations, accueil", "UnitDocumentation.lua:2570" },
-		{ "C_PlayerInfo.GetDisplayID", "accueil", "Blizzard_UIPanels_Game/ModelSceneUtil.lua:23-41" },
+		{ "C_PlayerInfo.GetDisplayID", "accueil", "Blizzard_SharedXMLBase/ModelSceneUtil.lua:23-41" },
 		{ "CLASS_ICON_TCOORDS", "personnages", "Blizzard_SharedXML/SharedConstants.lua:27" },
 		{ "LOOT_ITEM_SELF", "chronique, emotes", "texte du client ; SBF/Core.lua:1913" },
 		{ "LOOT_ITEM_SELF_MULTIPLE", "chronique", "texte du client ; pas de preuve écrite (RunLog.lua:176 de Dungeon Journal ne cite que LOOT_ITEM_SELF) : /zant test tranche" },

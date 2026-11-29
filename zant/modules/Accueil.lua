@@ -70,13 +70,13 @@ end
 ---------------------------------------------------------------------------
 -- Attune : les accès aux donjons et aux raids en cours
 ---------------------------------------------------------------------------
--- Attune_NextFrameCollect() (Attune/Attune.lua:12596-12738) rend, sans rien écrire, les accès non
+-- Attune_NextFrameCollect() (Attune/Attune.lua:12751-12893) rend, sans rien écrire, les accès non
 -- terminés du personnage avec leur prochaine étape, triés du plus proche de son niveau au plus
 -- lointain : { name, attune = { ID, NAME, ICON… }, steps = { … } } ; les entrées « note = true »
 -- sont des remarques (« accès dépassés »), pas des accès.
--- L'avancement : Attune_DB.toons[clé].attuned[ID], de 0 à 100 (Attune.lua:1395). La clé du
--- personnage sur Forever : « Prénom Nom », ou le prénom seul (Attune.lua:656-665).
--- Attune_NextStepLabel(étape) : le nom de l'étape dans la langue d'Attune (Attune.lua:12527).
+-- L'avancement : Attune_DB.toons[clé].attuned[ID], de 0 à 100 (Attune.lua:1426). La clé du
+-- personnage sur Forever : « Prénom Nom », ou le prénom seul (Attune.lua:674-683).
+-- Attune_NextStepLabel(étape) : le nom de l'étape dans la langue d'Attune (Attune.lua:12682).
 local function avancementAttune()
 	local base = ns.Resoudre("Attune_DB")
 	local persos = type(base) == "table" and base.toons
@@ -127,7 +127,7 @@ end
 -- GearQuest.Tracker:GetTrackedEntries() (Tracker.lua:169-201) : les traques suivies, pas encore
 -- obtenues, qui conviennent au personnage, de la plus ancienne à la plus récente ; chaque entrée
 -- porte `id` et `itemId`. GearQuest.Data:ShownEntryName(entrée) (Data.lua:564) : le nom de
--- l'objet ; GearQuest.Log:SourceMarkLabel(entrée) (Log.lua:2950) : d'où il vient, en clair.
+-- l'objet ; GearQuest.Log:SourceMarkLabel(entrée) (Log.lua:2973) : d'où il vient, en clair.
 -- La traque que la flèche de GearQuest guide : GearQuestForeverCharDB.guideEntryId (Guide.lua:32-34).
 -- Renvoie nil si GearQuest n'est pas chargé ; { illisible = true } ; sinon
 -- { traques = { { nom, icone, source, guidee } … }, nombre = }, la traque guidée en tête.

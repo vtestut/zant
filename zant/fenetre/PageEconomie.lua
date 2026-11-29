@@ -50,7 +50,7 @@ local function nombre(valeur)
 end
 
 -- Forever Companion : `ForeverCompanion:GetItemPrice(itemID)` renvoie prix, source, date
--- (ForeverCompanion/Auction.lua:186 ; la globale est créée dans Core.lua:5). Fonction non
+-- (ForeverCompanion/Auction.lua:187 ; la globale est créée dans Core.lua:5). Fonction non
 -- publique : existence testée, appel protégé. On ne s'en sert ici que pour dire si elle répond.
 local function etatPrix()
 	if not C_AddOns.IsAddOnLoaded("ForeverCompanion") then

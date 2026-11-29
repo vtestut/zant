@@ -63,7 +63,7 @@ S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite
 --   apres    : fonction de l'addon à appeler après un changement, pour redessiner tout de suite
 local BAGANATOR_REDESSINE = { chemin = { "Baganator", "API", "RequestItemButtonsRefresh" } }
 local COMPANION_REDESSINE = { chemin = { "ForeverCompanion", "RefreshScaleOverlays" }, soi = { "ForeverCompanion" } }
--- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:14652-14657).
+-- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:14862-14867).
 local GEARQUEST_REDESSINE = { chemin = { "GearQuest", "Indicator", "ApplyArrowVisibility" }, soi = { "GearQuest", "Indicator" } }
 local BAGANATOR_OPTIONS = { slash = "Baganator", texte = "" }
 local BAGANATOR_OU = "dans ses réglages d'icônes"
@@ -88,8 +88,12 @@ S.liste = {
 	{ id = "fc_desenchanter", addon = "ForeverCompanion", nom = "Forever Companion", court = "valeur au désenchantement", lieu = "infobulle",
 		clair = "Valeur si je le désenchante",
 		exemple = "« Disenchant » et un prix approximatif à droite",
-		groupe = "prix", niveau = "B", chemin = { "ForeverCompanion", "db", "global", "ah_tooltip_de" }, affiche = true, masque = false,
-		preuve = "ForeverCompanion/Auction.lua:706 ; Config.lua:13 ; Options.lua:820" },
+		-- Forever Companion 0.7 : le réglage est passé du compte (db.global) au personnage (db.char).
+		-- Jamais réglé : la ligne n'apparaît que si le personnage connaît l'Enchantement
+		-- (FC:DisenchantTooltipOn, Auction.lua:796-801) ; zant dit « caché », ce qui est vrai pour les autres.
+		groupe = "prix", niveau = "B", chemin = { "ForeverCompanion", "db", "char", "ah_tooltip_de" }, affiche = true, masque = false, absent = "masque",
+		nuance = "réglage propre à chaque personnage ; sans réglage, un enchanteur la voit quand même",
+		preuve = "ForeverCompanion/Auction.lua:796-801 ; Config.lua:18-19 ; Options.lua:833-834" },
 	{ id = "dj_provenance", addon = "ForeverDungeonJournal", nom = "Dungeon Journal", court = "boss et donjon", lieu = "infobulle",
 		clair = "D'où vient l'objet",
 		exemple = "une ligne dorée avec un petit livre : le boss ou la quête, puis le donjon",
