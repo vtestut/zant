@@ -9,7 +9,7 @@
 -- (EnableKeyboard : SimpleFrameAPIDocumentation.lua:247 ; script OnKeyDown posé puis retiré, comme
 -- Blizzard_Settings_Shared/Blizzard_Keybindings.lua:26-38). Tant qu'il écoute, il garde toutes les
 -- touches pour lui, Échap comprise : la fenêtre ne se ferme pas. Trois addons installés font de
--- même (KeepOrToss/Sheets.lua:690-731, ForeverDungeonJournal/Systems/SettingsPanel.lua:805-873).
+-- même (KeepOrToss/Sheets.lua:690-731, ForeverDungeonJournal/Systems/SettingsPanel.lua:861-929).
 local _, ns = ...
 
 local S = ns.Style

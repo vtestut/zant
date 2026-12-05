@@ -25,10 +25,10 @@ ns.OptionsRegles = R
 --     jeu ne contient qu'un bouton (Options.lua:1038-1062), qui appelle
 --     FC:OpenOptions(FC.db.char.options_page or "general") : ligne 1039.
 --   OpenMap/Init.lua:36-41, 44-75 et 106-107 (/openmap sans mot connu ouvre ses réglages, et
---     mod:OpenMenu ouvre toujours : Map/Panel.lua:1758-1767) ; son panneau du jeu ne contient
---     qu'un bouton (Init.lua:94-107).
---   Books_on_map_Forever/Core/Commands.lua:42-43 et 83-84 (/bom seul : ns.ToggleOptions, qui
---     bascule : modules/Options.lua:526-529 ; sa fenêtre s'appelle BooksOnMapForeverOptions : :299).
+--     mod:OpenMenu ouvre toujours : Map/Panel.lua:1836-1845) ; son panneau du jeu ne contient
+--     qu'un bouton (Init.lua:95-108).
+--   Books_on_map_Forever/Core/Commands.lua:44-45 et 83-84 (/bom seul : ns.ToggleOptions, qui
+--     bascule : modules/Options.lua:530-533 ; sa fenêtre s'appelle BooksOnMapForeverOptions : :300).
 --   WhatsTraining/FloatingFrame.lua:110-116 (/wt options : wt.OpenSettings, qui ouvre toujours :
 --     Forever/Settings.lua:315-324).
 R.OUVERTURES = {

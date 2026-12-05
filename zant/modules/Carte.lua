@@ -104,7 +104,7 @@ C.ICONES = {
 	trajet = { deQuestie("route.tga"), FLECHE },                                -- Q:265
 	vol = { { texture = "Interface\\Minimap\\Tracking\\FlightMaster" }, { texture = "Interface\\TaxiFrame\\UI-Taxi-Icon-Green" } }, -- QM:44 ; OpenMap/Map/Flights.lua:22
 	reparateur = { { texture = "Interface\\Minimap\\Tracking\\Repair" }, MARCHAND },      -- OT:17
-	vendeur = { MARCHAND },                                                               -- OT:15
+	vendeur = { MARCHAND },                                                               -- OT:42
 	-- Marchands par sorte : les images que Questie pose lui-même sur la carte (QM:52-58,64-65). Un
 	-- nombre est un numéro de fichier du jeu, donné tel quel à SetTexture, comme le fait Questie.
 	nourriture = { { texture = 133964 }, MARCHAND },                                      -- QM:57 (pain)
@@ -190,7 +190,7 @@ local TRAJETS = { questie = "QuestieWaypoints", methode = "Refresh", requis = tr
 -- qui retire puis repose chaque sorte (QuestieMenu.lua:346-376 ; QuestieQuest.lua:290).
 local PNJ_QUESTIE = { questie = "QuestieMenu", methode = "OnLogin", soi = true, arg = "vrai", requis = true }
 -- La case « Objectifs » de Questie fait deux appels de plus que ToggleNotes (NativeOptionsIcons.lua:
--- 245-250 ; Network/QuestiePartyObjectives.lua:670 ; NativeOptionsIcons.lua:1150). Sans `requis` :
+-- 245-250 ; Network/QuestiePartyObjectives.lua:669 ; NativeOptionsIcons.lua:1182). Sans `requis` :
 -- s'ils manquent, les icônes sont quand même redessinées.
 local OBJECTIFS_DU_GROUPE = { questie = "QuestiePartyObjectives", methode = "ScheduleUpdate", soi = true }
 local THEME_QUESTIE = { questie = "QuestieOptionsUtils", methode = "DetermineTheme" }
@@ -202,7 +202,7 @@ local MAITRES_QUESTIE = { tous = { "q_tout" }, carte = { "q_carte" }, minimap = 
 local RELU_QUESTIE = " ; relu par Modules/FramePool/QuestieFrame.lua:501-521"
 
 -- OpenMap : l'intérieur de l'addon (son API publique ne règle rien : OpenMap/API.lua:4-5).
--- Son menu fait exactement ceci : db[clé] = valeur puis mod:Refresh() (Map/Panel.lua:217).
+-- Son menu fait exactement ceci : db[clé] = valeur puis mod:Refresh() (Map/Panel.lua:236).
 local MODULE_OPENMAP = { "OpenMap", "modules", "worldmap" } -- Core.lua:11, 129-142
 local OPENMAP = { objet = MODULE_OPENMAP, methode = "Refresh", soi = true, requis = true }
 local PNJ_OPENMAP = { objet = MODULE_OPENMAP, methode = "RefreshTownsfolk", soi = true, requis = true }
@@ -214,7 +214,7 @@ local FC_RECOLTE = { objet = { "ForeverCompanion" }, methode = "RefreshGatherMap
 -- (Options.lua:1012-1021).
 local OPTIONS_FC = { objet = { "ForeverCompanion" }, methode = "OpenOptions", soi = true, argument = "general" }
 local MAITRES_FC = { tous = { "fc_recolte" } }
--- « /bom » seul BASCULE sa fenêtre d'options (Core/Commands.lua:43, 83-84 ; modules/Options.lua:299, 526).
+-- « /bom » seul BASCULE sa fenêtre d'options (Core/Commands.lua:45, 91-92 ; modules/Options.lua:300, 530).
 local OPTIONS_LIVRES = { slash = "BOOKSONMAP", texte = "", cadre = "BooksOnMapForeverOptions" }
 local ACTIVE = { affiche = "Activé", masque = "Désactivé" }
 
@@ -232,7 +232,7 @@ end
 
 -- Une sorte de PNJ de service de Questie : un seul réglage pour la carte et la minimap.
 -- `ligneDeLaCle` (facultatif) : la ligne de QuestieMenu.lua où la clé est écrite, pour une sorte
--- absente des réglages par défaut de Questie (QuestieOptionsDefaults.lua:209-226).
+-- absente des réglages par défaut de Questie (QuestieOptionsDefaults.lua:218-235).
 local function pnjQuestie(id, groupe, cle, clair, exemple, ligneDeLaCle)
 	return { id = id, addon = "Questie", nom = "Questie", lieu = "deux", groupe = groupe, clair = clair, exemple = exemple,
 		niveau = "B", chemin = { "Questie", "db", "profile", "townsfolkConfig", cle }, affiche = true, masque = false,
@@ -579,7 +579,7 @@ C.crans = {
 		"les icônes de quête de Questie, plus grosses ou plus petites sur la minimap", "596-612"),
 	echelleQuestie("t_q_pnj_minimap", "minimap", "globalMiniMapTownsfolkScale", 0.7, "RescaleTownsfolkIcons", "Taille des icônes de PNJ",
 		"les icônes de PNJ de Questie sur la minimap", "630-646"),
-	-- Questie relit ces deux nombres en continu (Map/QuestieMap.lua:239,764-788) : les écrire suffit.
+	-- Questie relit ces deux nombres en continu (Map/QuestieMap.lua:239,765-789) : les écrire suffit.
 	{ id = "t_q_fondu", addon = "Questie", nom = "Questie", lieu = "minimap", clair = "Distance où les icônes s'estompent",
 		exemple = "plus loin que cette distance, les icônes de Questie pâlissent sur la minimap ; plus le nombre est grand, plus elles restent nettes loin",
 		chemin = questie("fadeLevel"), defaut = 20, mini = 10, maxi = 100, pas = 5, decimales = 0, unite = "brut", ouvrir = OPTIONS_QUESTIE,
@@ -592,7 +592,7 @@ C.crans = {
 		"Taille des minerais et herbes", "les icônes de récolte sur la minimap", "712"),
 	cranCompagnon("t_fc_portee", "minimap", "gather_track_dist", 100, { 0, 50, 75, 100, 125, 150 }, "m",
 		"Distance de l'anneau de détection", "plus près que cette distance, l'icône de récolte devient un anneau de couleur ; Jamais : pas d'anneau", "690-698"),
-	-- Sur la minimap, Books on Map relit sa taille 20 fois par seconde (modules/MinimapPins.lua:67-74).
+	-- Sur la minimap, Books on Map relit sa taille 20 fois par seconde (modules/MinimapPins.lua:70-77).
 	{ id = "t_bom_minimap", addon = "Books_on_map_Forever", nom = "Books on Map", lieu = "minimap", clair = "Taille des livres",
 		exemple = "les icônes de livre sur la minimap", chemin = { "BooksOnMapForeverDB", "minimapPinSize" }, defaut = 14,
 		mini = 8, maxi = 30, pas = 2, decimales = 0, unite = "px", ouvrir = OPTIONS_LIVRES,
@@ -601,8 +601,8 @@ C.crans = {
 
 -- Ce qui n'existe pas : dit en une ligne grisée, pour que le joueur ne cherche pas. Lu le
 -- 22/11/2026 : aucune clé de distance ni de zoom dans les réglages de ces addons pour cet endroit
--- (Questie : QuestieOptionsDefaults.lua:13-40 ; Forever Companion : Config.lua:15-21 ; Books on
--- Map : modules/Options.lua:429-449).
+-- (Questie : QuestieOptionsDefaults.lua:15-42 ; Forever Companion : Config.lua:15-21 ; Books on
+-- Map : modules/Options.lua:430-450).
 C.SANS_DISTANCE = {
 	carte = { addons = { { "Questie", "Questie" }, { "ForeverCompanion", "Forever Companion" }, { "Books_on_map_Forever", "Books on Map" } },
 		texte = "%s : pas de réglage de distance sur la carte, seulement la taille." },

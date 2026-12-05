@@ -518,8 +518,8 @@ end
 
 -- Déconnexion ou /reload, fenêtre zant encore ouverte : chaque fenêtre logée est rendue avant que
 -- le jeu n'enregistre les positions. Plusieurs de ces addons se déplacent par StartMoving sans
--- noter eux-mêmes leur place (KeepOrToss/Window.lua:119-122, GearQuestForever/Log.lua:16854-16861,
--- ForeverDungeonJournal/Core/Journal.lua:15356-15361, ForeverCompanion/Bislist.lua:638-639) : c'est
+-- noter eux-mêmes leur place (KeepOrToss/Window.lua:119-122, GearQuestForever/Log.lua:16900-16907,
+-- ForeverDungeonJournal/Core/Journal.lua:16686-16691, ForeverCompanion/Bislist.lua:638-639) : c'est
 -- le jeu qui la garde, et il garderait la place collée. On ne lit rien de l'état du joueur ici
 -- (leçon du 23/11/2026, docs/journal.md) : seulement nos propres notes, et des ancres à reposer.
 -- PLAYER_LOGOUT : SystemDocumentation.lua:159.

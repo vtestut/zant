@@ -15,7 +15,7 @@
 -- ns.Style.Selecteur) quand ils existent ; sinon la page dessine les siens.
 --
 -- Preuves : ScrollFrame et SetScrollChild / SetVerticalScroll (SimpleScrollFrameAPIDocumentation.lua:91
--- et 103 ; un ScrollFrame sans modèle : ForeverGoalTracker/Core.lua:3440), EnableMouseWheel
+-- et 103 ; un ScrollFrame sans modèle : ForeverGoalTracker/Core.lua:3580), EnableMouseWheel
 -- (SimpleScriptRegionAPIDocumentation.lua:95), script OnMouseWheel (Blizzard_SharedXML/HybridScrollFrame.xml:181),
 -- Button:SetEnabled (SimpleButtonAPIDocumentation.lua:336). Aucun bouton sécurisé ici.
 local _, ns = ...

@@ -63,7 +63,7 @@ S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite
 --   apres    : fonction de l'addon à appeler après un changement, pour redessiner tout de suite
 local BAGANATOR_REDESSINE = { chemin = { "Baganator", "API", "RequestItemButtonsRefresh" } }
 local COMPANION_REDESSINE = { chemin = { "ForeverCompanion", "RefreshScaleOverlays" }, soi = { "ForeverCompanion" } }
--- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:14862-14867).
+-- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:14908-14913).
 local GEARQUEST_REDESSINE = { chemin = { "GearQuest", "Indicator", "ApplyArrowVisibility" }, soi = { "GearQuest", "Indicator" } }
 local BAGANATOR_OPTIONS = { slash = "Baganator", texte = "" }
 local BAGANATOR_OU = "dans ses réglages d'icônes"
