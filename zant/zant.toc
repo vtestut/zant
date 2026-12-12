@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: zant
 ## Notes: Une seule fenêtre pour piloter le jeu et les autres addons. Commande : /zant
-## Version: 0.6.8
+## Version: 0.6.9
 ## SavedVariables: ZantDB
 ## SavedVariablesPerCharacter: ZantCharDB
 

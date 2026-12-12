@@ -2,7 +2,7 @@
 -- Chargé en premier. Tout l'état partagé passe par `ns`.
 local addonName, ns = ...
 
-ns.VERSION = "0.6.8"
+ns.VERSION = "0.6.9"
 ns.SCHEMA = 2
 
 -- Les messages de zant dans le chat : une petite icône du jeu, le nom en or (l'or des titres du

@@ -401,7 +401,7 @@ end
 
 -- Les flèches de guidage vers l'objectif : des cadres d'autres addons, posés sur UIParent, que
 -- le voile efface avec le reste. « GearQuestGuide » : la flèche dorée avec la distance et un X
--- (GearQuestForever/Guide.lua:818, 873-899 ; « %d mètres » : GearQuestForever_Languages/frFR.lua:168).
+-- (GearQuestForever/Guide.lua:818, 873-899 ; « %d mètres » : GearQuestForever_Languages/frFR.lua:172).
 -- On ne touche qu'à « ignorer l'alpha du parent » de ces cadres, rendu par le voile.
 local CADRES_OBJECTIF = { "GearQuestGuide" }
 

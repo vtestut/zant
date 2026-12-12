@@ -8,7 +8,7 @@
 
 ![WoW Forever](https://img.shields.io/badge/WoW-Forever-c79c3e)
 ![Interface 16001](https://img.shields.io/badge/interface-16001-555)
-![Version](https://img.shields.io/badge/version-0.6.8-2e7d32)
+![Version](https://img.shields.io/badge/version-0.6.9-2e7d32)
 ![Langue](https://img.shields.io/badge/langue-fran%C3%A7ais-1565c0)
 
 </div>

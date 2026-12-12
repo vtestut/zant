@@ -35,12 +35,12 @@ end
 
 -- Appel protégé de quelque chose qui appartient à un autre addon.
 local function appeler(quoi, fonction, ...)
-	local ok, a, b = pcall(fonction, ...)
+	local ok, a, b, c = pcall(fonction, ...)
 	if not ok then
 		ns.Debug("sources : " .. quoi .. " a échoué : " .. tostring(a))
 		return false
 	end
-	return true, a, b
+	return true, a, b, c
 end
 
 local function fonctionDe(chemin)
@@ -67,7 +67,8 @@ end
 ---------------------------------------------------------------------------
 
 -- État réel d'une source, lu à l'instant : "non_charge", "affiche", "masque" ou "inconnu".
--- Puis la valeur brute du réglage, et une remarque à afficher s'il y en a une.
+-- Puis la valeur brute du réglage, une remarque à afficher s'il y en a une, et true si le réglage
+-- lu est celui « pour ce personnage seulement » de l'addon (voir `cheminPerso`).
 function A.Etat(source)
 	if not C_AddOns.IsAddOnLoaded(source.addon) then return "non_charge" end
 	if source.niveau == "C" and source.coin then
@@ -75,13 +76,15 @@ function A.Etat(source)
 		if actif == nil then return "inconnu" end
 		return actif and "affiche" or "masque"
 	end
-	local ok, etat, valeur = appeler("lecture de " .. source.id, S.Etat, source, _G, true)
+	local ok, etat, valeur, perso = appeler("lecture de " .. source.id, S.Etat, source, _G, true)
 	if not ok then return "inconnu" end
 	local remarque
 	if etat == "affiche" and source.coin and coinActif(source.coin) == false then
 		remarque = "retiré des coins de Baganator"
+	elseif perso == true and (etat == "affiche" or etat == "masque") then
+		remarque = "réglage de ce personnage"
 	end
-	return etat, valeur, remarque
+	return etat, valeur, remarque, perso == true
 end
 
 function A.Etats()
@@ -111,7 +114,8 @@ end
 ---------------------------------------------------------------------------
 
 local function ecrire(source, valeur)
-	local chemin = source.chemin
+	-- Là où l'addon lit en ce moment : sa table du personnage si elle existe, sinon celle du compte.
+	local chemin = S.CheminDe(source, _G)
 	local parent, trouve = S.Suivre(_G, chemin, #chemin - 1)
 	if not trouve or type(parent) ~= "table" then return false end
 	parent[chemin[#chemin]] = valeur
@@ -172,7 +176,7 @@ end
 function A.Cliquer(source)
 	if InCombatLockdown() then return false, "En combat : réessaie après le combat." end
 	if source.niveau == "C" then return ouvrir(source) end
-	local etat = A.Etat(source)
+	local etat, _, _, perso = A.Etat(source)
 	if etat ~= "affiche" and etat ~= "masque" then
 		return false, source.nom .. " : réglage introuvable, rien n'a été changé."
 	end
@@ -180,7 +184,10 @@ function A.Cliquer(source)
 	local reussi, avant, apres, change = amener(source, voulu)
 	if change then
 		local historique = reglages().historique
-		historique[#historique + 1] = { source = source.id, avant = avant, apres = apres, date = date("%d/%m/%Y %H:%M:%S") }
+		-- perso : le changement a été fait dans les réglages « pour ce personnage seulement » de
+		-- l'addon ; l'annulation ne remet la valeur que dans cette même table.
+		historique[#historique + 1] = { source = source.id, avant = avant, apres = apres, date = date("%d/%m/%Y %H:%M:%S"),
+			perso = perso or nil }
 	end
 	if not reussi then return false, source.nom .. " : le réglage n'a pas pris, rien n'est sûr. Regarde ses options." end
 	return true, source.nom .. ", « " .. source.clair .. " » : " .. (voulu == "masque" and "caché." or "affiché.")
@@ -199,6 +206,10 @@ function A.Annuler()
 		local source = S.ParId(entree.source)
 		if not source then
 			disparus = disparus + 1
+		elseif source.cheminPerso and select(4, A.Etat(source)) ~= (entree.perso == true) then
+			-- L'addon est passé des réglages du compte à ceux du personnage (ou l'inverse) depuis le
+			-- clic : la valeur notée n'appartient pas à la table en service. On ne l'écrit pas ailleurs.
+			table.insert(restants, 1, entree)
 		elseif amener(source, S.EtatDeValeur(source, entree.avant), { valeur = entree.avant }) then
 			rendus = rendus + 1
 		else

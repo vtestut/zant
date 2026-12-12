@@ -3,6 +3,11 @@
 -- par outils/essais/essai-sources.lua. Tout ce qui touche un autre addon est dans SourcesActions.lua.
 -- Chaque entrée a été relue le 22/11/2026 (soir) dans le code installé, après la mise à jour de
 -- Keep or Toss (2.4.1) et de GearQuest (1.3.3) : `preuve` donne fichier:ligne de l'addon.
+-- Ajoutés le 12/12/2026, lus dans le code installé : Auctionator 359, TradeSkillMaster 4.15.12,
+-- AllTheThings 5.5.3, Questweaver 5.14.1, EasyFind 5.12.0 (et son module de notes).
+-- Regardés le même jour, rien pour cette page : ClassicBestiary (infobulles de créatures seulement,
+-- ClassicBestiary/tooltip.lua:1251-1254), Need (ses propres fenêtres), AtlasLootClassic_BiS et
+-- WhatsTraining_RecipeSources (des données, aucune infobulle d'objet).
 local _, ns = ...
 
 local S = {}
@@ -20,6 +25,7 @@ S.GROUPES = {
 	quantite = { nom = "Quantité possédée" },
 	quete = { nom = "Quêtes et utilité" },
 	livre = { nom = "Livres de la bibliothèque" },
+	collection = { nom = "Collections" },
 	identifiant = { nom = "Numéros techniques" },
 	divers = { nom = "Autres informations", distinctes = true },
 	-- icônes
@@ -29,7 +35,7 @@ S.GROUPES = {
 	ecrit = { nom = "Informations écrites sur l'icône", distinctes = true },
 	marques = { nom = "Autres marques", distinctes = true },
 }
-S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite", "quete", "livre", "identifiant", "divers",
+S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite", "quete", "livre", "collection", "identifiant", "divers",
 	"etoile", "fleche", "tri", "ecrit", "marques" }
 
 -- Une entrée :
@@ -49,6 +55,8 @@ S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite
 --   niveau   : "A" fonction publique de l'addon, "B" écriture dans sa table de réglages
 --              (relue par l'addon à chaque affichage), "C" aucun moyen propre
 --   chemin   : où lire (et, niveau B, écrire) le réglage, depuis les globales
+--   cheminPerso : le même réglage dans la table « pour ce personnage seulement » de l'addon. Quand
+--              cette table existe, l'addon ne lit plus que celle-là : zant aussi (S.CheminDe).
 --   affiche, masque : les deux valeurs du réglage
 --   absent   : état quand la clé n'existe pas, seulement si le code de l'addon le prouve
 --   variantes: pour un réglage à plus de deux valeurs : { [valeur] = { etat = "affiche" | "masque",
@@ -60,13 +68,34 @@ S.ORDRE_GROUPES = { "prix", "provenance", "classement", "comparaison", "quantite
 --   toujours : niveau C, la source n'a aucun réglage : affichée dès que l'addon est chargé
 --   ouvrir   : niveau C, { slash = nom dans SlashCmdList, texte = argument }
 --   ou       : niveau C, où trouver le réglage dans les options de l'addon
+--              (sans `coin` ni `toujours`, zant ne sait pas lire l'état : la ligne dit « Chez lui »)
 --   apres    : fonction de l'addon à appeler après un changement, pour redessiner tout de suite
 local BAGANATOR_REDESSINE = { chemin = { "Baganator", "API", "RequestItemButtonsRefresh" } }
 local COMPANION_REDESSINE = { chemin = { "ForeverCompanion", "RefreshScaleOverlays" }, soi = { "ForeverCompanion" } }
--- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:14908-14913).
+-- Ce que fait la case de GearQuest elle-même après avoir écrit le réglage (Log.lua:15672-15677).
 local GEARQUEST_REDESSINE = { chemin = { "GearQuest", "Indicator", "ApplyArrowVisibility" }, soi = { "GearQuest", "Indicator" } }
 local BAGANATOR_OPTIONS = { slash = "Baganator", texte = "" }
 local BAGANATOR_OU = "dans ses réglages d'icônes"
+-- Auctionator : un seul réglage par ligne, lu à chaque infobulle par Auctionator.Config.Get
+-- (Auctionator/Source/Config/Main.lua:219-227) : dans AUCTIONATOR_CHARACTER_CONFIG si cette table
+-- existe (case « N'appliquer les paramètres que pour ce personnage »,
+-- Auctionator/Source/Config/Main.lua:171-185), sinon dans AUCTIONATOR_CONFIG. Sa propre case ne fait
+-- qu'écrire (Config.Set, Auctionator/Source/Config/Main.lua:159-168 ;
+-- Auctionator/Source_ModernAH/Config/Mixins/Tooltips.lua:37-43) : rien à redessiner. Une clé absente
+-- vaut « caché » (nil dans un « if ») ; Auctionator remet ses défauts au chargement
+-- (Auctionator/Source/Config/Main.lua:195-217).
+-- Laissés chez lui : l'âge du prix (auction_age_tooltips), le prix pour la pile avec Maj, le courrier.
+-- « auction_mean_tooltips » (Auctionator/Source/Tooltips/Main.lua:210) n'a pas de case dans ses
+-- options sur Forever.
+-- AllTheThings : ses réglages sont dans un profil choisi par personnage, parfois changé tout seul
+-- (AllTheThingsProfiles.Profiles[...], AllTheThings/src/Settings/Settings.lua:546-568,979-988,1041-1044),
+-- et sa case passe par une fonction qui vide un cache et redessine (SetTooltipSetting,
+-- AllTheThings/src/Settings/Settings.lua:1559-1566) : pas de table fixe à lire ni à écrire, donc
+-- niveau C. « /att settings » ouvre ses réglages (fichier « Settings Window.lua » du dossier
+-- src/Settings d'AllTheThings, lignes 501 à 539). La clé de SlashCmdList est fabriquée : « ATT » suivi
+-- du premier nom de la commande en majuscules (AllTheThings/src/Commands.lua:356,361,415), soit
+-- SlashCmdList.ATTATT ; le nom « ATTATT » n'est donc écrit nulle part dans son code.
+local ATT_OPTIONS = { slash = "ATTATT", texte = "settings" }
 
 S.liste = {
 	-- Infobulle d'objet ------------------------------------------------------
@@ -78,6 +107,9 @@ S.liste = {
 	{ id = "fc_moyenne", addon = "ForeverCompanion", nom = "Forever Companion", court = "moyenne sur 7 jours", lieu = "infobulle",
 		clair = "Prix moyen sur 7 jours",
 		exemple = "« 7-day average » et le prix à droite, sous la ligne « Auction »",
+		-- En partie seulement : depuis qu'Auctionator est rangé ici, une moyenne ne doit pas être dite
+		-- « en double » avec un prix du moment.
+		partiel = true, nuance = "une moyenne sur plusieurs jours, pas le prix du moment",
 		groupe = "prix", niveau = "B", chemin = { "ForeverCompanion", "db", "global", "ah_tooltip_avg" }, affiche = true, masque = false,
 		preuve = "ForeverCompanion/Auction.lua:733 ; Config.lua:13 ; Options.lua:817" },
 	{ id = "fc_marchand", addon = "ForeverCompanion", nom = "Forever Companion", court = "prix au marchand", lieu = "infobulle",
@@ -94,12 +126,52 @@ S.liste = {
 		groupe = "prix", niveau = "B", chemin = { "ForeverCompanion", "db", "char", "ah_tooltip_de" }, affiche = true, masque = false, absent = "masque",
 		nuance = "réglage propre à chaque personnage ; sans réglage, un enchanteur la voit quand même",
 		preuve = "ForeverCompanion/Auction.lua:796-801 ; Config.lua:18-19 ; Options.lua:833-834" },
+	{ id = "atr_encheres", addon = "Auctionator", nom = "Auctionator", court = "prix aux enchères", lieu = "infobulle",
+		clair = "Prix à l'hôtel des ventes",
+		exemple = "« Enchère » et le prix à droite",
+		attention = "cacher enlève aussi ses prix dans la fenêtre de métier",
+		groupe = "prix", niveau = "B", chemin = { "AUCTIONATOR_CONFIG", "auction_tooltips" },
+		cheminPerso = { "AUCTIONATOR_CHARACTER_CONFIG", "auction_tooltips" }, affiche = true, masque = false, absent = "masque",
+		preuve = "Auctionator/Source/Tooltips/Main.lua:190-193,349 ; Source/Config/Main.lua:6,83,219-227 ; Source_ModernAH/Config/Mixins/Tooltips.lua:40" },
+	{ id = "atr_marchand", addon = "Auctionator", nom = "Auctionator", court = "prix au marchand", lieu = "infobulle",
+		clair = "Prix chez le marchand",
+		exemple = "« Vendeur » et le prix à droite",
+		groupe = "prix", niveau = "B", chemin = { "AUCTIONATOR_CONFIG", "vendor_tooltips" },
+		cheminPerso = { "AUCTIONATOR_CHARACTER_CONFIG", "vendor_tooltips" }, affiche = true, masque = false, absent = "masque",
+		preuve = "Auctionator/Source/Tooltips/Main.lua:172-178 ; Source/Config/Main.lua:5,82,219-227 ; Source_ModernAH/Config/Mixins/Tooltips.lua:39" },
+	{ id = "atr_desenchanter", addon = "Auctionator", nom = "Auctionator", court = "valeur au désenchantement", lieu = "infobulle",
+		clair = "Valeur si je le désenchante",
+		exemple = "« Désenchantement » et un prix à droite, sur l'équipement qui se désenchante",
+		nuance = "avec Maj tenue, détaille aussi ce que le désenchantement peut donner",
+		groupe = "prix", niveau = "B", chemin = { "AUCTIONATOR_CONFIG", "enchant_tooltips" },
+		cheminPerso = { "AUCTIONATOR_CHARACTER_CONFIG", "enchant_tooltips" }, affiche = true, masque = false, absent = "masque",
+		preuve = "Auctionator/Source/Tooltips/Main.lua:108-115,239-249 ; Source/Config/Main.lua:11,88,219-227 ; Source_ModernAH/Config/Mixins/Tooltips.lua:41" },
+	-- TradeSkillMaster : ses réglages d'infobulle sont dans sa base interne (clés « tooltipOptions »
+	-- déclarées par TradeSkillMaster/LibTSMSystem/Source/AddonSettings/Schema.lua:239-252, lues par des
+	-- « vues », TradeSkillMaster/LibTSMApp/Source/Tooltip/Internal/Config.lua:35-40 et
+	-- TradeSkillMaster/LibTSMApp/Source/Tooltip/Internal/TooltipInfo.lua:24-34) : rien de fixe à lire
+	-- ni à écrire, donc niveau C. « /tsm » sans argument ouvre ou ferme sa fenêtre
+	-- (TradeSkillMaster/LibTSMApp/Source/Service/SlashCommands.lua:28,91 ;
+	-- TradeSkillMaster/App/MainUI/Core.lua:65 ; la clé de SlashCmdList est la commande en majuscules,
+	-- TradeSkillMaster/LibTSMWoW/Source/UI/SlashCommandList.lua:16-20).
+	{ id = "tsm_prix", addon = "TradeSkillMaster", nom = "TradeSkillMaster", court = "prix et valeurs", lieu = "infobulle",
+		clair = "Prix et valeurs de TSM",
+		exemple = "un bloc « TSM » : prix au marchand, prix de l'hôtel des ventes",
+		groupe = "prix",
+		aussi = { { groupe = "quantite", nuance = "compte aussi ce que tu possèdes (« Inventaire »)" } },
+		niveau = "C", ouvrir = { slash = "TSM", texte = "" }, ou = "sa fenêtre, Réglages",
+		preuve = "TradeSkillMaster/LibTSMApp/Source/Tooltip/Internal/Config.lua:83-123 ; LibTSMApp/Source/Tooltip/Internal/AuctionDB.lua:44-48 ; LibTSMApp/Source/Tooltip/Internal/General/Vendor.lua:24-25 ; LibTSMApp/Source/Tooltip/Internal/General/Inventory.lua:52-53,169 ; LibTSMApp/Source/Service/SlashCommands.lua:28,91" },
 	{ id = "dj_provenance", addon = "ForeverDungeonJournal", nom = "Dungeon Journal", court = "boss et donjon", lieu = "infobulle",
 		clair = "D'où vient l'objet",
 		exemple = "une ligne dorée avec un petit livre : le boss ou la quête, puis le donjon",
 		groupe = "provenance", niveau = "A", chemin = { "ForeverDungeonJournalDB", "itemSourceStrip" }, affiche = true, masque = false, absent = "affiche",
 		bascule = { "ForeverDungeonJournal_NS", "ToggleItemSourceStrip" },
 		preuve = "ForeverDungeonJournal/Systems/ItemSource.lua:20,350 ; SettingsPanel.lua:196-197" },
+	{ id = "att_provenance", addon = "AllTheThings", nom = "AllTheThings", court = "emplacements des sources", lieu = "infobulle",
+		clair = "D'où vient l'objet",
+		exemple = "une ligne par endroit : la zone ou le donjon, puis le boss ou le marchand",
+		groupe = "provenance", niveau = "C", ouvrir = ATT_OPTIONS, ou = "Interface, Infobulles : « Emplacements des sources »",
+		preuve = "AllTheThings/AllTheThings.lua:393-398,510-518 ; src/Settings/Settings.lua:436 ; src/Modules/Tooltip.lua:715-737" },
 	{ id = "fc_bis", addon = "ForeverCompanion", nom = "Forever Companion", court = "bloc des meilleurs objets", lieu = "infobulle",
 		clair = "Classement pour chaque classe",
 		exemple = "le donjon et le boss en gris, puis « Spec name » et une ligne par classe et spécialisation",
@@ -151,6 +223,15 @@ S.liste = {
 		attention = "cacher enlève aussi les lignes de Questie sur les monstres et les objets du monde",
 		groupe = "quete", niveau = "B", chemin = { "Questie", "db", "profile", "enableTooltips" }, affiche = true, masque = false,
 		preuve = "Questie/Modules/Tooltips/TooltipHandler.lua:19,67 ; Tooltip.lua:584,738 ; Options/QuestieOptionsDefaults.lua:69" },
+	-- Questweaver : réglage du compte (QuestweaverDB, Questweaver/Core.lua:993-994,1037), éteint par
+	-- défaut (Questweaver/Core.lua:1009,1022-1024), relu à chaque infobulle (Questweaver/Items.lua:399).
+	-- Sa case ne fait qu'écrire (Questweaver/Settings.lua:89-90,210-215).
+	{ id = "qw_utilite", addon = "Questweaver", nom = "Questweaver", court = "objet de quête à garder ou non", lieu = "infobulle",
+		clair = "Objet de quête : à garder ou non",
+		exemple = "« Questweaver: keep », « optional » ou « safe to delete », puis la quête concernée",
+		groupe = "quete", nuance = "dit aussi quand un objet de quête ne sert plus",
+		niveau = "B", chemin = { "QuestweaverDB", "itemTooltipLines" }, affiche = true, masque = false, absent = "masque",
+		preuve = "Questweaver/Items.lua:316-330,399 ; Core.lua:993-994,1009,1037 ; Settings.lua:89,210-215" },
 	{ id = "fgt_besoin", addon = "ForeverGoalTracker", nom = "Goal Tracker", court = "utile pour un objectif", lieu = "infobulle",
 		clair = "Utile pour un de mes objectifs",
 		exemple = "« Needed for », puis l'objectif et « 3 more » ou « Collected »",
@@ -162,6 +243,23 @@ S.liste = {
 		exemple = "sur un livre : « Library book - collected » ou « missing »",
 		groupe = "livre", niveau = "C", toujours = true,
 		preuve = "Books_on_map_Forever/Core/Detection.lua:75-92" },
+	-- AllTheThings : l'interrupteur général (« Enabled », AllTheThings/src/Modules/Tooltip.lua:783) et
+	-- trois familles. Le reste (dizaines de cases des pages Infobulles et Informations) se règle chez lui.
+	{ id = "att_tout", addon = "AllTheThings", nom = "AllTheThings", court = "tout son bloc", lieu = "infobulle",
+		clair = "Toutes les lignes d'AllTheThings",
+		exemple = "tout ce qu'il ajoute d'un coup : collection, provenance, personnages, numéros",
+		groupe = "collection", niveau = "C", ouvrir = ATT_OPTIONS, ou = "Interface, Infobulles : « Intégrations des infobulles »",
+		preuve = "AllTheThings/src/Modules/Tooltip.lua:783,1367,1601 ; src/Settings/Settings.lua:389,1528-1540" },
+	{ id = "att_progression", addon = "AllTheThings", nom = "AllTheThings", court = "état de collection", lieu = "infobulle",
+		clair = "Déjà dans ma collection ou non",
+		exemple = "à droite du nom de l'objet : acquis ou non, ou un compte",
+		groupe = "collection", niveau = "C", ouvrir = ATT_OPTIONS, ou = "Interface, Infobulles : « Progression de la collecte »",
+		preuve = "AllTheThings/src/Modules/Tooltip.lua:739-758 ; src/Settings/Settings.lua:422" },
+	{ id = "att_connu", addon = "AllTheThings", nom = "AllTheThings", court = "personnages qui l'ont", lieu = "infobulle",
+		clair = "Personnages qui l'ont déjà",
+		exemple = "« Connu par », puis les noms de tes personnages",
+		groupe = "collection", niveau = "C", ouvrir = ATT_OPTIONS, ou = "Interface, Infobulles : « Connu par »",
+		preuve = "AllTheThings/src/Settings/Settings.lua:396 ; db/Camelot/Locales/frFR.lua:663-664" },
 	{ id = "questie_id", addon = "Questie", nom = "Questie", court = "numéro d'objet", lieu = "infobulle",
 		clair = "Numéro de l'objet",
 		exemple = "« Item ID » et un numéro (seulement si les quêtes de Questie sont affichées)",
@@ -178,6 +276,11 @@ S.liste = {
 		exemple = "« Item level: », et « ItemID: » si AtlasLoot est réglé pour le montrer",
 		groupe = "identifiant", niveau = "B", chemin = { "AtlasLoot", "db", "showTooltipInfoGlobal" }, affiche = true, masque = false,
 		preuve = "AtlasLootClassic/Core/Tooltip.lua:126,145-153 ; db.lua:4-6 ; AtlasLoot.lua:65,76" },
+	{ id = "att_id", addon = "AllTheThings", nom = "AllTheThings", court = "numéro d'objet", lieu = "infobulle",
+		clair = "Numéro de l'objet",
+		exemple = "« ID d'objet » et un numéro",
+		groupe = "identifiant", niveau = "C", ouvrir = ATT_OPTIONS, ou = "Interface, Informations : « ID d'objet »",
+		preuve = "AllTheThings/src/Settings/Settings.lua:503 ; db/Camelot/Locales/frFR.lua:635" },
 	{ id = "gq_enchantement", addon = "GearQuestForever", nom = "GearQuest", court = "enchantement conseillé", lieu = "infobulle",
 		clair = "Enchantement conseillé",
 		exemple = "« Recommended enchantment: » et le nom de l'enchantement",
@@ -188,6 +291,26 @@ S.liste = {
 		exemple = "chez un marchand, sur les grimoires de démoniste : une ligne rouge ou jaune",
 		groupe = "divers", niveau = "C", toujours = true,
 		preuve = "WhatsTraining/Classes/WarlockTomes.lua:335-352" },
+	-- EasyFind : réglages du compte, dans EasyFindDB (EasyFind.db = EasyFindDB,
+	-- EasyFind/Core/Main.lua:825,840), relus à chaque infobulle ; absents ou vrais = affiché
+	-- (« ~= false »). Ses cases écrivent puis rafraîchissent seulement sa fenêtre de notes
+	-- (EasyFind/Core/Extensions.lua:37-50).
+	{ id = "ef_notes", addon = "EasyFind_Notes", nom = "EasyFind Notes", court = "mes notes", lieu = "infobulle",
+		clair = "Mes notes sur l'objet",
+		exemple = "« Note : » puis le texte d'une note que tu as accrochée à cet objet",
+		attention = "cacher enlève aussi tes notes des infobulles de créatures, de joueurs et de sorts",
+		-- La note « d'objet » ancienne manière (ItemNoteLine) n'est pas soumise à ce réglage.
+		nuance = "une note écrite directement sur l'objet peut rester affichée",
+		groupe = "divers", niveau = "B", chemin = { "EasyFindDB", "notesTooltips" }, affiche = true, masque = false, absent = "affiche",
+		preuve = "EasyFind_Notes/Notes.lua:8137-8141,8172,8233-8240,8267 ; EasyFind/Core/Main.lua:825,840 ; EasyFind/Core/Extensions.lua:42-50,194" },
+	-- Affiché seulement sur les objets des sacs, de la banque et de la fiche de personnage
+	-- (EasyFind/Search/NoteMenus.lua:227-247), et si le clic pour les notes n'est pas coupé chez
+	-- EasyFind (notesPlayerMenu, notesClick : EasyFind/Search/NoteMenus.lua:244,248-249).
+	{ id = "ef_indice", addon = "EasyFind", nom = "EasyFind", court = "rappel du clic pour une note", lieu = "infobulle",
+		clair = "Rappel du clic pour créer une note",
+		exemple = "en vert, sur les objets de tes sacs : « <… pour créer une note> »",
+		groupe = "divers", niveau = "B", chemin = { "EasyFindDB", "notesClickHint" }, affiche = true, masque = false, absent = "affiche",
+		preuve = "EasyFind/Search/NoteMenus.lua:242-259 ; Locales/frFR.lua:1286-1287 ; Core/Main.lua:825,840 ; Core/Extensions.lua:42-50,197" },
 
 	-- Icônes des sacs --------------------------------------------------------
 	{ id = "fc_etoile", addon = "ForeverCompanion", nom = "Forever Companion", court = "étoile des meilleurs objets", lieu = "sac",
@@ -293,14 +416,28 @@ function S.ValeurPour(source, voulu)
 	return source.masque
 end
 
--- État d'une source : "non_charge", "affiche", "masque" ou "inconnu" ; puis la valeur brute lue.
+-- Le chemin en service pour une source : `cheminPerso` quand la table qu'il désigne existe
+-- (l'addon ne lit alors plus que ses réglages « pour ce personnage seulement »), sinon `chemin`.
+-- Renvoie le chemin, puis true si c'est celui du personnage.
+function S.CheminDe(source, racine)
+	local perso = source.cheminPerso
+	if perso then
+		local parent, trouve = S.Suivre(racine, perso, #perso - 1)
+		if trouve and type(parent) == "table" then return perso, true end
+	end
+	return source.chemin, false
+end
+
+-- État d'une source : "non_charge", "affiche", "masque" ou "inconnu" ; puis la valeur brute lue,
+-- puis true si elle vient des réglages « pour ce personnage seulement ».
 function S.Etat(source, racine, charge)
 	if not charge then return "non_charge" end
 	if source.toujours then return "affiche" end
 	if not source.chemin then return "inconnu" end
-	local valeur, trouve = S.Suivre(racine, source.chemin)
+	local chemin, perso = S.CheminDe(source, racine)
+	local valeur, trouve = S.Suivre(racine, chemin)
 	if not trouve then return "inconnu" end
-	return S.EtatDeValeur(source, valeur), valeur
+	return S.EtatDeValeur(source, valeur), valeur, perso
 end
 
 function S.ParId(id)
@@ -482,7 +619,11 @@ function S.Presenter(source, etat, controle, pret, element, remarque, variante)
 		p.etat, p.ton = "Toujours affiché", "gris"
 		p.detail = p.detail .. " Pas de réglage : la ligne ne part que si tu désactives " .. source.nom .. "."
 	elseif controle == "options" then
-		if etat ~= "affiche" and etat ~= "masque" then p.etat, p.ton = "?", "gris" end
+		if etat ~= "affiche" and etat ~= "masque" then
+			-- « ? » : zant aurait dû pouvoir lire l'état (coin de Baganator) et n'y arrive pas.
+			-- « Chez lui » : rien à lire, l'addon garde ce réglage pour lui.
+			p.etat, p.ton = source.coin and "?" or "Chez lui", "gris"
+		end
 		p.detail = p.detail .. " Se règle dans les options de " .. source.nom .. (source.ou and (" (" .. source.ou .. ")") or "") .. "."
 	else
 		p.detail = "zant ne trouve pas ce réglage : il se règle dans les options de " .. source.nom .. "."
@@ -616,7 +757,8 @@ function S.Resume(etats)
 	local lignes, inconnues, affichees = {}, 0, 0
 	for _, source in ipairs(S.liste) do
 		if etats[source.id] == "affiche" then affichees = affichees + 1 end
-		if etats[source.id] == "inconnu" then inconnues = inconnues + 1 end
+		-- Pas comptées : les lignes que l'addon garde pour lui (niveau C sans coin), illisibles par nature.
+		if etats[source.id] == "inconnu" and (source.niveau ~= "C" or source.coin) then inconnues = inconnues + 1 end
 	end
 	if affichees == 0 then
 		lignes[1] = "sources : rien d'affiché en ce moment (addons non chargés ou tout est masqué)."

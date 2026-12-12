@@ -752,7 +752,7 @@ end)
 ---------------------------------------------------------------------------
 -- Butin rare, pour moi ou pour un compagnon : CHAT_MSG_LOOT (ChatInfoDocumentation.lua:1816-1838).
 -- Le 12e argument est le GUID de celui qui reçoit (même usage dans la Chronique et dans
--- ForeverGoalTracker/Core.lua:15831). Les jets de dés passent aussi par cet événement : la ligne
+-- ForeverGoalTracker/Core.lua:15918). Les jets de dés passent aussi par cet événement : la ligne
 -- doit en plus avoir la forme « vous recevez le butin » (LOOT_ITEM_SELF, LOOT_ITEM_SELF_MULTIPLE)
 -- ou « Untel reçoit le butin » (LOOT_ITEM, LOOT_ITEM_MULTIPLE : Blizzard_ChatFrame/Mainline/
 -- BattlegroundChatFilters.lua:11 ; ForeverDungeonJournal/Systems/RunLog.lua:169).

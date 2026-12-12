@@ -54,7 +54,7 @@ local function resoudre(appel)
 	local ok, fonction, objet = appeler("recherche de " .. tostring(appel.methode), function()
 		local cible
 		if appel.questie then
-			-- Les modules de Questie ne sont pas des globales : Modules/Libs/QuestieLoader.lua:165.
+			-- Les modules de Questie ne sont pas des globales : Modules/Libs/QuestieLoader.lua:171.
 			local chargeur = S.Suivre(_G, { "QuestieLoader" })
 			if type(chargeur) ~= "table" or type(chargeur.ImportModule) ~= "function" then return nil end
 			cible = chargeur:ImportModule(appel.questie)

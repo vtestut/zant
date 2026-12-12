@@ -263,7 +263,7 @@ local function monGuid()
 end
 
 -- Le 12e argument est le GUID de celui qui reçoit le butin (même usage dans
--- ForeverGoalTracker/Core.lua:15831). La ligne doit en plus être un « vous recevez le
+-- ForeverGoalTracker/Core.lua:15918). La ligne doit en plus être un « vous recevez le
 -- butin » : les jets de dés et les objets fabriqués passent aussi par cet événement.
 ns.Ecouter("CHAT_MSG_LOOT", function(texte, _, _, _, _, _, _, _, _, _, _, guid)
 	if not ns.Actif(ID) then return end
